@@ -1,17 +1,27 @@
-use std::{collections::{HashMap}, fs};
+use std::{collections::HashMap, fs, time::{SystemTime, UNIX_EPOCH, Duration}};
 
 fn main() {
-    let data: Vec<u32> = read_input().split_whitespace().filter_map(|s| s.parse::<u32>().ok()).collect();
-    let set = hash_set(&data);
-    let sorted = sort_to_vec(set);
-    let top = sorted[0..3].to_vec();
-    let mut result: u32 = 1;
-    for item in &top {
-        result *= *item.0 as u32;
+    let mut total_time: Duration = Duration::new(0, 0);
+    for _ in 0..100 {
+        let start = SystemTime::now().duration_since(UNIX_EPOCH).unwrap();
+        let data: Vec<u32> = read_input().split_whitespace().filter_map(|s| s.parse::<u32>().ok()).collect();
+        let set = hash_set(&data);
+        let sorted = sort_to_vec(set);
+        let top = sorted[0..3].to_vec();
+        let mut result: u32 = 1;
+        for item in &top {
+            result *= *item.0 as u32;
+        }
+
+        // print!("Top: {:?}", sorted);
+        let end = SystemTime::now().duration_since(UNIX_EPOCH).unwrap();
+        let time = end - start;
+        total_time += time;
+
+        println!("Result: {} in {:?}", result, time);
     }
 
-    print!("Top: {:?}", sorted);
-    print!("Result: {}", result);
+    println!("\n\nAverage Time {:?}", total_time)
 }
 
 fn read_input() -> String {
